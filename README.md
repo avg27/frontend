@@ -1,4 +1,4 @@
-# grafana-plugin
+# frontend
 
 장애 근거를 확인하고 롤백을 승인하는 Grafana App Plugin이에요. (플러그인 ID: `avg27-incidentrecovery-app`)
 

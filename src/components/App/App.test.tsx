@@ -4,6 +4,8 @@ import { AppRootProps, PluginType } from '@grafana/data';
 import { render, waitFor } from '@testing-library/react';
 import App from './App';
 
+jest.mock('../../pages/IncidentList', () => ({ __esModule: true, default: () => <div>incident list</div> }));
+
 describe('Components/App', () => {
   let props: AppRootProps;
 
@@ -33,6 +35,6 @@ describe('Components/App', () => {
     );
 
     // Application is lazy loaded, so we need to wait for the component and routes to be rendered
-    await waitFor(() => expect(queryByText(/this is page one./i)).toBeInTheDocument(), { timeout: 2000 });
+    await waitFor(() => expect(queryByText(/incident list/i)).toBeInTheDocument(), { timeout: 2000 });
   });
 });

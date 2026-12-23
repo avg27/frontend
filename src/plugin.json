@@ -1,11 +1,11 @@
 {
   "$schema": "https://raw.githubusercontent.com/grafana/grafana/main/docs/sources/developers/plugins/plugin.schema.json",
   "type": "app",
-  "name": "Incidentrecovery",
+  "name": "Incident Recovery",
   "id": "avg27-incidentrecovery-app",
   "info": {
     "keywords": ["app"],
-    "description": "",
+    "description": "장애 근거를 확인하고 롤백을 승인해요",
     "author": {
       "name": "Avg27"
     },
@@ -20,31 +20,10 @@
   "includes": [
     {
       "type": "page",
-      "name": "Page One",
-      "path": "/a/%PLUGIN_ID%/one",
+      "name": "장애 목록",
+      "path": "/a/%PLUGIN_ID%/incidents",
       "addToNav": true,
       "defaultNav": true
-    },
-    {
-      "type": "page",
-      "name": "Page Two",
-      "path": "/a/%PLUGIN_ID%/two",
-      "addToNav": true,
-      "defaultNav": false
-    },
-    {
-      "type": "page",
-      "name": "Page Three",
-      "path": "/a/%PLUGIN_ID%/three",
-      "addToNav": true,
-      "defaultNav": false
-    },
-    {
-      "type": "page",
-      "name": "Page Four",
-      "path": "/a/%PLUGIN_ID%/four",
-      "addToNav": true,
-      "defaultNav": false
     },
     {
       "type": "page",
@@ -56,7 +35,14 @@
     }
   ],
   "dependencies": {
-    "grafanaDependency": ">=13.2.0",
+    "grafanaDependency": ">=13.4.0",
     "plugins": []
-  }
+  },
+  "routes": [
+    {
+      "path": "incidents",
+      "method": "GET",
+      "url": "{{ .JsonData.apiUrl }}/incidents"
+    }
+  ]
 }

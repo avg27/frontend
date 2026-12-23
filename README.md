@@ -17,7 +17,8 @@ npm run test:ci && npm run typecheck && npm run lint
 
 ## 화면 계획 (기획서 FRONTEND 기준)
 
-- [ ] 장애 목록과 필터 (서비스·환경·시간·상태)
+- [x] 장애 목록 (샘플, `src/pages/IncidentList.tsx`)
+- [ ] 장애 목록 필터 (FR-UI-01)
 - [ ] 장애 전후 지표·로그 타임라인
 - [ ] AI 원인 후보와 근거 (사실과 추측 구분)
 - [ ] 롤백 승인·보류 (대상 버전, 만료 시각)

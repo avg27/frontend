@@ -19,6 +19,10 @@ npm run test:ci && npm run typecheck && npm run lint
 
 플러그인 설정의 **예시 데이터로 보기**를 켜면 예시 장애로 전체 흐름을 볼 수 있어요. 이 저장소의 개발용 Grafana는 켜진 상태로 시작해요.
 
+### 차별점 비교 화면
+
+메뉴의 **차별점 비교**에서 같은 예시 데이터를 Grafana 기본 패널과 우리 플러그인 화면으로 번갈아 볼 수 있어요. 코드는 `src/pages/Compare.tsx`와 `src/compare/`에 있어요. "새로 제안"으로 표시한 기능은 요구사항에 없어서 팀 동의가 필요해요.
+
 ## 화면 계획 (기획서 FRONTEND 기준)
 
 화면은 `src/pages/Incidents.tsx`에서 시작하고, 부분별 코드는 `src/incidents/`에 있어요.

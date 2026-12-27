@@ -400,6 +400,53 @@ export const getStyles = (isDark: boolean) => ({
       fill: var(--sub);
     }
   `,
+  plainItem: css`
+    grid-template-columns: minmax(0, 1fr);
+  `,
+  compare: css`
+    align-content: start;
+    width: 100%;
+    padding-top: 22px !important;
+    dt {
+      flex: none;
+    }
+    h1 {
+      font-size: 21px;
+      font-weight: 700;
+      line-height: 1.35;
+      letter-spacing: -0.02em;
+    }
+  `,
+  segment: css`
+    display: flex;
+    max-width: 360px;
+    padding: 3px;
+    border-radius: 99px;
+    background: var(--button);
+    button {
+      flex: 1;
+      min-height: 38px;
+      border: 0;
+      border-radius: 99px;
+      background: none;
+    }
+    button[aria-pressed='true'] {
+      background: ${isDark ? '#6b6b72' : '#ffffff'};
+      box-shadow: 0 1px 3px #0003;
+      font-weight: 600;
+    }
+    ${NARROW} {
+      max-width: none;
+    }
+  `,
+  after: css`
+    margin-top: 12px !important;
+  `,
+  result: css`
+    padding: 12px 0;
+    border-top: 1px solid var(--line);
+    font-weight: 600;
+  `,
   dialog: css`
     width: min(320px, calc(100vw - 32px));
     padding: 22px 18px 18px;

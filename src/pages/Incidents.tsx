@@ -1,7 +1,7 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { PluginPage } from '@grafana/runtime';
-import { Button, LoadingPlaceholder, RadioButtonGroup, useTheme2 } from '@grafana/ui';
+import { Button, LoadingPlaceholder } from '@grafana/ui';
 import { backendSource, Incident, IncidentDetail, IncidentSource } from '../api/incidents';
 import { createSampleSource, Outcome, OUTCOMES } from '../api/sample';
 import { PLUGIN_BASE_URL, ROUTES } from '../constants';
@@ -9,20 +9,11 @@ import { IncidentSidebar } from '../incidents/IncidentSidebar';
 import { IncidentView } from '../incidents/IncidentView';
 import { clock } from '../incidents/RateChart';
 import { isClosed, isRunning } from '../incidents/status';
-import { getStyles } from '../incidents/styles';
+import { useMode } from '../incidents/useMode';
 
 // 조회 주기는 명세서 미정 값(NFR-PER-04)이라 임시로 정했어요.
 const POLL_MS = 10_000;
 const RUNNING_POLL_MS = 1_000;
-
-type Mode = 'auto' | 'light' | 'dark';
-const MODE_KEY = 'avg27-incidentrecovery-mode';
-const MODES: Array<{ value: Mode; label: string }> = [
-  { value: 'auto', label: '자동' },
-  { value: 'light', label: '라이트' },
-  { value: 'dark', label: '다크' },
-];
-const savedMode = (): Mode => MODES.find(({ value }) => value === localStorage.getItem(MODE_KEY))?.value ?? 'auto';
 
 interface Loaded {
   incidents: Incident[];
@@ -39,10 +30,7 @@ async function fetchAll(source: IncidentSource, id?: string): Promise<Loaded> {
 }
 
 function Incidents({ sampleData = false }: { sampleData?: boolean }) {
-  const theme = useTheme2();
-  const [mode, setMode] = useState(savedMode);
-  const isDark = mode === 'auto' ? theme.isDark : mode === 'dark';
-  const styles = useMemo(() => getStyles(isDark), [isDark]);
+  const { theme, isDark, styles, picker } = useMode();
 
   const navigate = useNavigate();
   const { id } = useParams();
@@ -97,15 +85,7 @@ function Incidents({ sampleData = false }: { sampleData?: boolean }) {
     <PluginPage
       actions={
         <>
-          <RadioButtonGroup
-            aria-label="화면 모드"
-            options={MODES}
-            value={mode}
-            onChange={(next) => {
-              localStorage.setItem(MODE_KEY, next);
-              setMode(next);
-            }}
-          />
+          {picker}
           <Button icon="sync" variant="secondary" onClick={() => load()}>
             새로고침
           </Button>

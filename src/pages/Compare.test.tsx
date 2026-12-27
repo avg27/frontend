@@ -17,6 +17,7 @@ test('기능마다 Grafana 기본 화면과 우리 화면을 번갈아 볼 수 �
     click('Grafana 기본');
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(feature.question);
     expect(screen.getByText('Grafana 패널')).toBeInTheDocument();
+    expect(screen.getByText(feature.situation)).toBeInTheDocument();
     expect(screen.getByText(feature.grafana.missing)).toBeInTheDocument();
     click('우리 플러그인');
     expect(screen.queryByText('Grafana 패널')).not.toBeInTheDocument();

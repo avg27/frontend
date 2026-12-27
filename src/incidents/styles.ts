@@ -439,13 +439,38 @@ export const getStyles = (isDark: boolean) => ({
       max-width: none;
     }
   `,
-  after: css`
-    margin-top: 12px !important;
+  before: css`
+    margin-bottom: 12px;
   `,
   result: css`
     padding: 12px 0;
     border-top: 1px solid var(--line);
     font-weight: 600;
+  `,
+  situation: css`
+    max-width: 60ch;
+    margin-top: 6px !important;
+    font-size: 15px;
+  `,
+  says: css`
+    padding: 9px 0;
+    font-size: 15px;
+    & + & {
+      border-top: 1px solid var(--line);
+    }
+  `,
+  strong: css`
+    font-weight: 600;
+  `,
+  lined: css`
+    border-top: 1px solid var(--line);
+  `,
+  easy: css`
+    font-size: 15px;
+    b {
+      display: block;
+      font-weight: 700;
+    }
   `,
   dialog: css`
     width: min(320px, calc(100vw - 32px));

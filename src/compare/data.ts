@@ -68,8 +68,12 @@ export interface Feature {
   name: string;
   planned: boolean;
   question: string;
-  grafana: { panel: PanelSample; seen: string; missing: string };
-  ours: { rows: Row[]; result: string };
+  /** 어떤 상황인지 */
+  situation: string;
+  /** 쉬운 비유 */
+  easy: string;
+  grafana: { panel: PanelSample; says: string; missing: string };
+  ours: { says: string; rows: Row[]; result: string };
   needs: string;
 }
 
@@ -89,19 +93,22 @@ const DEPLOYS: Array<[number, string]> = [
 export const getFeatures = (s: Scenario): Feature[] => [
   {
     id: 'lost',
-    name: '함께 사라지는 것 보기',
+    name: '같이 사라지는 기능 알려 주기',
     planned: false,
-    question: '되돌리면 오류 말고 또 무엇이 사라지나요?',
+    question: '되돌리면 멀쩡한 기능도 사라지나요?',
+    situation: '새 버전에는 오류도 있지만, 새로 넣은 좋은 기능도 있어요. 이전 버전으로 되돌리면 둘 다 사라져요.',
+    easy: '이사하면서 버릴 상자를 열어 보고, 아끼는 물건이 있는지 확인하는 것과 같아요.',
     grafana: {
-      panel: { type: 'table', title: '배포 기록', valueName: '버전', rows: DEPLOYS },
-      seen: '언제 어떤 버전을 배포했는지',
-      missing: '되돌리면 같이 사라지는 기능',
+      panel: { type: 'table', title: '버전 올린 기록', valueName: '버전', rows: DEPLOYS },
+      says: '언제 어떤 버전을 올렸는지 보여 줘요.',
+      missing: '되돌리면 어떤 기능이 같이 사라지는지는 알 수 없어요.',
     },
     ours: {
+      says: '같이 사라질 기능을 미리 알려 줘요.',
       rows: [
         [s.cause, '오류 원인', 'bad'],
         [s.lost, '함께 사라짐', 'bad'],
-        ['DB 구조', '바뀐 것 없음', 'good'],
+        ['저장된 자료', '그대로 남음', 'good'],
       ],
       result: '무엇을 잃는지 알고 승인해요.',
     },
@@ -109,15 +116,18 @@ export const getFeatures = (s: Scenario): Feature[] => [
   },
   {
     id: 'recheck',
-    name: '되돌리기 직전에 확인',
+    name: '되돌리기 전에 한 번 더 확인',
     planned: true,
-    question: '승인한 뒤 새 버전이 올라오면 어떻게 되나요?',
+    question: '그사이 팀원이 이미 고쳤다면요?',
+    situation: '내가 되돌리기를 승인했어요. 그런데 그사이 팀원이 문제를 고친 새 버전 v1.8.3을 올렸어요.',
+    easy: '배달을 시키기 직전에 "밥 이미 해 놨는데 그래도 시킬까?" 하고 물어보는 것과 같아요.',
     grafana: {
-      panel: { type: 'table', title: '배포 기록', valueName: '버전', rows: [...DEPLOYS, [150, 'v1.8.3']] },
-      seen: '새 버전 v1.8.3이 올라온 것',
-      missing: '이미 승인한 되돌리기를 멈춰야 하는지',
+      panel: { type: 'table', title: '버전 올린 기록', valueName: '버전', rows: [...DEPLOYS, [150, 'v1.8.3']] },
+      says: '새 버전이 올라온 걸 보여 줘요.',
+      missing: '승인해 둔 되돌리기를 멈춰야 하는지는 알려 주지 않아요.',
     },
     ours: {
+      says: '되돌리기 직전에 다시 보고, 달라졌으면 멈추고 물어봐요.',
       rows: [
         ['승인할 때 본 버전', 'v1.8.2'],
         ['지금 버전', 'v1.8.3', 'bad'],
@@ -129,9 +139,11 @@ export const getFeatures = (s: Scenario): Feature[] => [
   },
   {
     id: 'one-server',
-    name: '한 대만 먼저 되돌리기',
+    name: '한 대만 먼저 되돌려 보기',
     planned: false,
-    question: '되돌렸다가 더 나빠지면 어떡하나요?',
+    question: '되돌렸다가 더 나빠지면요?',
+    situation: '손님이 많으면 똑같은 서버를 여러 대 켜 둬요. 한꺼번에 되돌렸다가 잘못되면 모든 손님이 피해를 봐요.',
+    easy: '국에 소금을 다 넣기 전에 한 그릇만 먼저 간을 보는 것과 같아요.',
     grafana: {
       panel: {
         type: 'timeseries',
@@ -141,10 +153,11 @@ export const getFeatures = (s: Scenario): Feature[] => [
           { name: '서버 2', points: [...RISING, [120, 38], [130, 38], [140, 38], [180, 38]] },
         ],
       },
-      seen: '서버마다 실패율이 어떻게 다른지',
-      missing: '나머지 서버도 되돌려도 되는지',
+      says: '서버마다 얼마나 실패하는지 보여 줘요.',
+      missing: '나머지 서버도 되돌려도 되는지는 알려 주지 않아요.',
     },
     ours: {
+      says: '한 대만 먼저 되돌려 보고, 괜찮을 때만 나머지도 되돌려요.',
       rows: [
         ['서버 1 되돌리기', '완료', 'good'],
         [`서버 1에서 ${s.unit} 3번`, '모두 통과', 'good'],
@@ -156,19 +169,22 @@ export const getFeatures = (s: Scenario): Feature[] => [
   },
   {
     id: 'verify',
-    name: '실패했던 일로 복구 확인',
+    name: '정말 고쳐졌는지 확인',
     planned: true,
-    question: `이제 ${s.failing}도 정말 되나요?`,
+    question: '이제 손님이 정말 쓸 수 있나요?',
+    situation: '되돌리기가 끝났어요. 그런데 그래프가 좋아졌어도 일부 손님은 계속 실패할 수 있어요.',
+    easy: '수도를 고친 뒤 물을 직접 틀어 보는 것과 같아요.',
     grafana: {
       panel: {
         type: 'timeseries',
         title: '전체 실패율',
         series: [{ name: '실패율', points: [...RISING, [120, 38], [135, 5], [150, 0.8], [180, 0.8]] }],
       },
-      seen: '전체 실패율이 내려간 것',
-      missing: '실패했던 바로 그 요청이 이제 되는지',
+      says: '전체 실패율이 내려간 걸 보여 줘요.',
+      missing: '아까 실패했던 그 일이 이제 되는지는 알 수 없어요.',
     },
     ours: {
+      says: '아까 실패했던 일을 그대로 다시 해 봐요.',
       rows: [
         [s.retries[0], '통과', 'good'],
         [s.retries[1], '통과', 'good'],
@@ -182,13 +198,16 @@ export const getFeatures = (s: Scenario): Feature[] => [
     id: 'record',
     name: '실패한 일 기록하기',
     planned: false,
-    question: '장애 동안 실패한 일은 어떻게 됐나요?',
+    question: '장애 때 실패한 손님은 어떻게 되나요?',
+    situation: '서버를 고쳐도 장애 동안 실패한 일은 그대로 남아 있어요.',
+    easy: '못 받은 전화를 적어 두고, 다시 건 번호에 줄을 긋는 것과 같아요.',
     grafana: {
       panel: { type: 'stat', title: `실패한 ${s.unit}`, value: s.failed },
-      seen: '몇 건이 실패했는지',
-      missing: '하나씩 처리됐는지',
+      says: '몇 건이 실패했는지 보여 줘요.',
+      missing: '어떤 일이 아직 처리되지 않았는지는 알 수 없어요.',
     },
     ours: {
+      says: '실패한 일을 하나씩 적어 두고, 처리했는지 표시해요.',
       rows: [
         ['실패한 기록', `${s.failed}건`],
         ['다시 해서 해결됨', `${s.resolved}건`, 'good'],
@@ -199,13 +218,15 @@ export const getFeatures = (s: Scenario): Feature[] => [
   },
   {
     id: 'redeploy',
-    name: '문제 버전 다시 배포하면 알리기',
+    name: '문제 버전 다시 올리면 알리기',
     planned: false,
-    question: '문제 버전을 누가 또 배포하면요?',
+    question: '문제 있던 버전을 누가 또 올리면요?',
+    situation: '어제 v1.8.2에서 장애가 나서 되돌렸어요. 그런데 오늘 누군가 모르고 v1.8.2를 다시 올렸어요.',
+    easy: '상한 음식에 표시를 해 둬서 다음 사람이 먹지 않게 하는 것과 같아요.',
     grafana: {
       panel: {
         type: 'table',
-        title: '배포 기록',
+        title: '버전 올린 기록',
         valueName: '버전',
         rows: [
           [-2 * DAY, 'v1.8.1'],
@@ -214,13 +235,14 @@ export const getFeatures = (s: Scenario): Feature[] => [
           [0, 'v1.8.2'],
         ],
       },
-      seen: '다음 날 v1.8.2가 배포된 것',
-      missing: 'v1.8.2가 어제 장애를 낸 버전이라는 것',
+      says: 'v1.8.2가 다시 올라온 걸 보여 줘요.',
+      missing: '어제 문제가 된 버전이라는 건 알려 주지 않아요.',
     },
     ours: {
+      says: '어제 장애를 낸 버전이라고 담당자에게 바로 알려요.',
       rows: [
-        ['방금 배포된 버전', 'v1.8.2'],
-        ['지난 기록', '어제 장애를 낸 버전', 'bad'],
+        ['방금 올라온 버전', 'v1.8.2'],
+        ['어제 기록', '장애를 낸 버전', 'bad'],
         ['담당자 알림', '바로 보냄', 'good'],
       ],
       result: '실패가 쌓이기 전에 알 수 있어요.',
@@ -229,25 +251,28 @@ export const getFeatures = (s: Scenario): Feature[] => [
   },
   {
     id: 'next-check',
-    name: '다음 배포 전에 다시 검사',
+    name: '새 버전 올리기 전에 검사',
     planned: false,
-    question: '고친 버전에서 같은 장애가 또 나지 않을까요?',
+    question: '고쳤다는데 또 실패하면요?',
+    situation: '팀원이 문제를 고쳤다며 v1.8.4를 올리려고 해요. 정말 고쳐졌는지는 아직 몰라요.',
+    easy: '시험에서 틀린 문제를 다음 시험 전에 다시 풀어 보는 것과 같아요.',
     grafana: {
       panel: {
         type: 'timeseries',
-        title: 'v1.8.4 배포 뒤 실패율',
+        title: 'v1.8.4를 올린 뒤 실패율',
         series: [{ name: '실패율', points: RISING }],
       },
-      seen: '배포한 뒤에 실패율이 오르는 것',
-      missing: '배포하기 전에 같은 문제가 남아 있는지',
+      says: '새 버전을 올린 뒤에 실패율이 오르는 걸 보여 줘요.',
+      missing: '올리기 전에는 문제가 남았는지 알 수 없어요.',
     },
     ours: {
+      says: '올리기 전에 지난번 실패한 일로 먼저 검사해요.',
       rows: [
-        ['검사할 버전', 'v1.8.4'],
+        ['올리려는 버전', 'v1.8.4'],
         [`지난번 실패한 ${s.unit} 3건`, '1건 실패', 'bad'],
-        ['배포', '하기 전에 알림', 'good'],
+        ['v1.8.4 올리기', '멈추고 알림', 'good'],
       ],
-      result: '지난 장애가 다음 배포의 검사 항목이 돼요.',
+      result: '같은 장애가 두 번 나지 않게 해요.',
     },
     needs: '배포 전 시험 환경과 실패한 요청 기록',
   },

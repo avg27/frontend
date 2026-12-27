@@ -94,7 +94,10 @@ function Compare() {
             </div>
           </nav>
           <div className={cx(styles.body, styles.compare)}>
-            <h1 className={styles.wide}>{feature.question}</h1>
+            <div className={styles.wide}>
+              <h1>{feature.question}</h1>
+              <p className={styles.situation}>{feature.situation}</p>
+            </div>
             <div className={cx(styles.segment, styles.wide)} role="group" aria-label="비교할 화면">
               <button type="button" aria-pressed={!ours} onClick={() => setOurs(false)}>
                 Grafana 기본
@@ -105,7 +108,8 @@ function Compare() {
             </div>
             {ours ? (
               <section className={cx(styles.card, styles.wide)} aria-label="우리 플러그인 화면">
-                <dl>
+                <p className={cx(styles.says, styles.strong)}>{feature.ours.says}</p>
+                <dl className={styles.lined}>
                   <Rows rows={feature.ours.rows} styles={styles} />
                 </dl>
                 {feature.id === 'record' ? (
@@ -116,18 +120,16 @@ function Compare() {
               </section>
             ) : (
               <section className={styles.wide} aria-label="Grafana 기본 화면">
+                <div className={cx(styles.card, styles.before)}>
+                  <p className={styles.says}>{feature.grafana.says}</p>
+                  <p className={cx(styles.says, styles.bad)}>{feature.grafana.missing}</p>
+                </div>
                 <GrafanaPanel sample={feature.grafana.panel} start={start} />
-                <dl className={cx(styles.card, styles.after)}>
-                  <Rows
-                    rows={[
-                      ['알 수 있는 것', feature.grafana.seen],
-                      ['알 수 없는 것', feature.grafana.missing, 'bad'],
-                    ]}
-                    styles={styles}
-                  />
-                </dl>
               </section>
             )}
+            <p className={cx(styles.easy, styles.wide)}>
+              <b>쉽게 말하면</b> {feature.easy}
+            </p>
             <p className={cx(styles.sub, styles.wide)}>
               {ours
                 ? `만들려면 필요한 것: ${feature.needs}.`

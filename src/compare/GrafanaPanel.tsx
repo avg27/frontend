@@ -29,7 +29,7 @@ function toPanelData(sample: PanelSample, start: number): PanelData {
         ? [
             toDataFrame({
               fields: [
-                { name: '배포 시각', type: FieldType.time, values: sample.rows.map(([at]) => time(at)) },
+                { name: '올린 시각', type: FieldType.time, values: sample.rows.map(([at]) => time(at)) },
                 { name: sample.valueName, type: FieldType.string, values: sample.rows.map(([, value]) => value) },
               ],
             }),

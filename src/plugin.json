@@ -38,6 +38,11 @@
       "path": "/plugins/%PLUGIN_ID%",
       "role": "Admin",
       "addToNav": true
+    },
+    {
+      "type": "dashboard",
+      "name": "주문 API 상태",
+      "path": "dashboards/order-api.json"
     }
   ],
   "dependencies": {

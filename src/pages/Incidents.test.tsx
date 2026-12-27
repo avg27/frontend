@@ -2,6 +2,7 @@ import React from 'react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { backendSource, Incident } from '../api/incidents';
+import { fetchErrorLogs, fetchMetrics, TELEMETRY_DEFAULTS } from '../api/telemetry';
 import Incidents from './Incidents';
 
 jest.mock('@grafana/runtime', () => ({
@@ -13,12 +14,20 @@ jest.mock('@grafana/runtime', () => ({
   ),
 }));
 
+jest.mock('../api/telemetry', () => ({
+  ...jest.requireActual('../api/telemetry'),
+  fetchMetrics: jest.fn(),
+  fetchErrorLogs: jest.fn(),
+}));
+const metrics = jest.mocked(fetchMetrics);
+const logs = jest.mocked(fetchErrorLogs);
+
 const show = (sampleData: boolean, path = '/incidents') =>
   render(
     <MemoryRouter initialEntries={[path]}>
       <Routes>
-        <Route path="/incidents/:id" element={<Incidents sampleData={sampleData} />} />
-        <Route path="*" element={<Incidents sampleData={sampleData} />} />
+        <Route path="/incidents/:id" element={<Incidents sampleData={sampleData} telemetry={TELEMETRY_DEFAULTS} />} />
+        <Route path="*" element={<Incidents sampleData={sampleData} telemetry={TELEMETRY_DEFAULTS} />} />
       </Routes>
     </MemoryRouter>
   );
@@ -148,6 +157,73 @@ describe('백엔드 연결', () => {
     alertResolvedAt: null,
     alertCount: 1,
   };
+  const start = Date.parse(incident.startedAt);
+  beforeEach(() => {
+    metrics.mockReset().mockResolvedValue({ state: 'missing' });
+    logs.mockReset().mockResolvedValue({ state: 'missing' });
+  });
+
+  test('실제 지표와 로그를 보여주고 대시보드에 같은 시간을 넘긴다', async () => {
+    jest.spyOn(backendSource, 'list').mockResolvedValue([incident]);
+    jest.spyOn(backendSource, 'detail').mockResolvedValue(incident);
+    metrics.mockResolvedValue({
+      state: 'found',
+      points: [0, 38].map((errorRate, i) => ({ at: new Date(start + i * 5000).toISOString(), errorRate })),
+    });
+    logs.mockResolvedValue({
+      state: 'found',
+      limited: false,
+      lines: [{ at: start - 20_000, text: 'java.lang.NullPointerException: coupon is null' }],
+    });
+    show(false);
+    await tick(0);
+    expect(screen.getByTestId('chart-value')).toHaveTextContent('실패율 38.0%');
+    expect(screen.getByTestId('chart-value')).not.toHaveTextContent('p95');
+    expect(screen.getByText('NullPointerException: coupon is null')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: '대시보드에서 보기' })).toHaveAttribute(
+      'href',
+      expect.stringContaining(`from=${start - 60_000}&to=${start + 60_000}&var-service=order-api`)
+    );
+    // 고른 시점과 먼 로그는 숨겨요.
+    fireEvent.keyDown(screen.getByRole('slider'), { key: 'ArrowLeft' });
+    expect(screen.getByText('이 시점에는 오류 로그가 없어요.')).toBeInTheDocument();
+  });
+
+  test('감지 1분 뒤에 풀린 경보는 전체 보기에서만 그래프에 표시한다', async () => {
+    const resolved = { ...incident, alertResolvedAt: '2026-12-23T06:04:00Z' };
+    jest.spyOn(backendSource, 'list').mockResolvedValue([resolved]);
+    jest.spyOn(backendSource, 'detail').mockResolvedValue(resolved);
+    metrics.mockImplementation(async (_service, { from, to }) => ({
+      state: 'found',
+      points: [from, to].map((at) => ({ at: new Date(at).toISOString(), errorRate: 38 })),
+    }));
+    show(false);
+    await tick(0);
+    const chart = () => within(screen.getByRole('slider'));
+    expect(chart().getByText('감지')).toBeInTheDocument();
+    expect(chart().queryByText('경보 해제')).not.toBeInTheDocument();
+    click(/경보 해제/);
+    await tick(0);
+    expect(screen.getByRole('button', { name: '전체' })).toHaveAttribute('aria-pressed', 'true');
+    expect(chart().getByText('경보 해제')).toBeInTheDocument();
+  });
+
+  test('지난 구간의 지표는 되풀이해서 조회하지 않는다', async () => {
+    jest.spyOn(backendSource, 'list').mockResolvedValue([incident]);
+    jest.spyOn(backendSource, 'detail').mockResolvedValue(incident);
+    show(false);
+    await tick(60_000);
+    expect(metrics).toHaveBeenCalledTimes(1);
+  });
+
+  test('로그를 볼 수 없는 이유를 알려준다', async () => {
+    jest.spyOn(backendSource, 'list').mockResolvedValue([incident]);
+    jest.spyOn(backendSource, 'detail').mockResolvedValue(incident);
+    logs.mockResolvedValue({ state: 'expired' });
+    show(false);
+    await tick(0);
+    expect(screen.getByText(/보관 기간이 지나서 볼 수 없어요/)).toBeInTheDocument();
+  });
 
   test('백엔드가 아직 주지 않는 항목은 비어 있다고 알린다', async () => {
     jest.spyOn(backendSource, 'list').mockResolvedValue([incident]);
@@ -155,7 +231,9 @@ describe('백엔드 연결', () => {
     show(false);
     await tick(0);
     expect(title()).toBe('OrderErrorRate');
-    expect(screen.getAllByText('아직 받은 자료가 없어요.').length).toBeGreaterThan(0);
+    expect(screen.getByRole('region', { name: '아직 받은 자료가 없어요' })).toHaveTextContent(
+      '되돌리기 내용, 원인 근거'
+    );
     expect(screen.queryByRole('button', { name: /되돌리기/ })).not.toBeInTheDocument();
   });
 

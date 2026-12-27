@@ -19,8 +19,8 @@ export interface MetricPoint {
   at: string;
   /** 주문 실패율(%) */
   errorRate: number;
-  /** 응답 시간 p95(ms) */
-  p95: number;
+  /** 응답 시간 p95(ms). 서비스가 자료를 내보내지 않으면 없어요. */
+  p95?: number;
 }
 
 export type StepState = 'waiting' | 'running' | 'passed' | 'failed';

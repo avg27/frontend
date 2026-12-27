@@ -3,6 +3,7 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { PluginPage } from '@grafana/runtime';
 import { Button, LoadingPlaceholder } from '@grafana/ui';
 import { backendSource, Incident, IncidentDetail, IncidentSource } from '../api/incidents';
+import { TelemetrySettings } from '../api/telemetry';
 import { createSampleSource, Outcome, OUTCOMES } from '../api/sample';
 import { PLUGIN_BASE_URL, ROUTES } from '../constants';
 import { IncidentSidebar } from '../incidents/IncidentSidebar';
@@ -29,7 +30,12 @@ async function fetchAll(source: IncidentSource, id?: string): Promise<Loaded> {
   return { incidents, incident, at: Date.now() };
 }
 
-function Incidents({ sampleData = false }: { sampleData?: boolean }) {
+interface Props {
+  sampleData?: boolean;
+  telemetry?: TelemetrySettings;
+}
+
+function Incidents({ sampleData = false, telemetry }: Props) {
   const { theme, isDark, styles, picker } = useMode();
 
   const navigate = useNavigate();
@@ -143,6 +149,7 @@ function Incidents({ sampleData = false }: { sampleData?: boolean }) {
                   await source.decide(actionId, request);
                   await load();
                 }}
+                telemetry={sampleData ? undefined : telemetry}
                 styles={styles}
               />
             ) : (

@@ -341,6 +341,43 @@ export const getStyles = (isDark: boolean) => ({
       white-space: pre-wrap;
     }
   `,
+  log: css`
+    max-height: 260px;
+    overflow: auto;
+  `,
+  tools: css`
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px 14px;
+    margin: 0 0 6px 6px;
+    h2 {
+      margin: 0 !important;
+    }
+    > span {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+    a,
+    button {
+      display: inline-flex;
+      align-items: center;
+      min-height: 32px;
+      padding: 0 12px;
+      border: 0;
+      border-radius: 99px;
+      background: none;
+      color: ${isDark ? '#7dbaff' : '#0062cc'};
+      font-weight: 600;
+    }
+    button[aria-pressed='true'] {
+      background: var(--button);
+      color: var(--ink);
+    }
+  `,
   time: css`
     display: grid;
     grid-template-columns: 66px minmax(0, 1fr) auto;

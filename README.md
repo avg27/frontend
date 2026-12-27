@@ -33,6 +33,10 @@ npm run test:ci && npm run typecheck && npm run lint
 - **응답 p95:** 주문 API가 `http_server_requests_seconds_bucket`을 내보내야 보여요. 지금은 없어서 숨겨요.
 - **배포 시점:** 백엔드 상세 API가 `markers`로 줘야 해요. 그전에는 첫 오류, 감지, 경보 해제만 표시해요.
 
+### 독립 웹 시제품
+
+Grafana를 열지 않고 쓰는 웹 화면은 [`web/`](web/README.md)에 있어요. 팀에서 정하기 전의 제안이에요.
+
 ## 화면 계획 (기획서 FRONTEND 기준)
 
 화면은 `src/pages/Incidents.tsx`에서 시작하고, 부분별 코드는 `src/incidents/`에 있어요.

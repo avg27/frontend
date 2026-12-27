@@ -43,6 +43,16 @@
       "path": "incidents",
       "method": "GET",
       "url": "{{ .JsonData.apiUrl }}/incidents"
+    },
+    {
+      "path": "incidents/*",
+      "method": "GET",
+      "url": "{{ .JsonData.apiUrl }}/incidents"
+    },
+    {
+      "path": "actions/*",
+      "method": "POST",
+      "url": "{{ .JsonData.apiUrl }}/actions"
     }
   ]
 }

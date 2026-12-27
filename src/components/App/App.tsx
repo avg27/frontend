@@ -1,12 +1,16 @@
 import React from 'react';
 import { Route, Routes } from 'react-router-dom';
 import { AppRootProps } from '@grafana/data';
-const IncidentList = React.lazy(() => import('../../pages/IncidentList'));
+import { ROUTES } from '../../constants';
+import type { AppPluginSettings } from '../AppConfig/AppConfig';
+const Incidents = React.lazy(() => import('../../pages/Incidents'));
 
-function App(props: AppRootProps) {
+function App({ meta }: AppRootProps<AppPluginSettings>) {
+  const page = <Incidents sampleData={meta.jsonData?.sampleData} />;
   return (
     <Routes>
-      <Route path="*" element={<IncidentList />} />
+      <Route path={`${ROUTES.Incidents}/:id`} element={page} />
+      <Route path="*" element={page} />
     </Routes>
   );
 }

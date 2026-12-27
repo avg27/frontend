@@ -7,5 +7,6 @@ apps:
     disabled: false
     jsonData:
       apiUrl: http://default-url.com
+      sampleData: true
     secureJsonData:
       apiKey: secret-key

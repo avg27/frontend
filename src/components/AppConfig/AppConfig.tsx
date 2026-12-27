@@ -3,11 +3,13 @@ import { lastValueFrom } from 'rxjs';
 import { css } from '@emotion/css';
 import { AppPluginMeta, GrafanaTheme2, PluginConfigPageProps, PluginMeta } from '@grafana/data';
 import { getBackendSrv } from '@grafana/runtime';
-import { Button, Field, FieldSet, Input, SecretInput, useStyles2 } from '@grafana/ui';
+import { Button, Field, FieldSet, Input, SecretInput, Switch, useStyles2 } from '@grafana/ui';
 import { testIds } from '../testIds';
 
-type AppPluginSettings = {
+export type AppPluginSettings = {
   apiUrl?: string;
+  /** 백엔드 대신 예시 데이터로 화면을 보여줘요. */
+  sampleData?: boolean;
 };
 
 type State = {
@@ -17,6 +19,7 @@ type State = {
   isApiKeySet: boolean;
   // A secret key for our custom API.
   apiKey: string;
+  sampleData: boolean;
 };
 
 export interface AppConfigProps extends PluginConfigPageProps<AppPluginMeta<AppPluginSettings>> {}
@@ -27,6 +30,7 @@ const AppConfig = ({ plugin }: AppConfigProps) => {
   const [state, setState] = useState<State>({
     apiUrl: jsonData?.apiUrl || '',
     apiKey: '',
+    sampleData: Boolean(jsonData?.sampleData),
     isApiKeySet: Boolean(secureJsonFields?.apiKey),
   });
 
@@ -56,6 +60,7 @@ const AppConfig = ({ plugin }: AppConfigProps) => {
       pinned,
       jsonData: {
         apiUrl: state.apiUrl,
+        sampleData: state.sampleData,
       },
       // This cannot be queried later by the frontend.
       // We don't want to override it in case it was set previously and left untouched now.
@@ -93,6 +98,18 @@ const AppConfig = ({ plugin }: AppConfigProps) => {
             value={state.apiUrl}
             placeholder={`E.g.: http://mywebsite.com/api/v1`}
             onChange={onChange}
+          />
+        </Field>
+
+        <Field
+          label="예시 데이터로 보기"
+          description="백엔드 없이 화면을 확인할 때 켜세요. 실제 장애는 표시되지 않아요."
+          className={s.marginTop}
+        >
+          <Switch
+            id="config-sample-data"
+            value={state.sampleData}
+            onChange={(event) => setState({ ...state, sampleData: event.currentTarget.checked })}
           />
         </Field>
 

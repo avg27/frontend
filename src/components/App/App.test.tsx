@@ -4,7 +4,7 @@ import { AppRootProps, PluginType } from '@grafana/data';
 import { render, waitFor } from '@testing-library/react';
 import App from './App';
 
-jest.mock('../../pages/IncidentList', () => ({ __esModule: true, default: () => <div>incident list</div> }));
+jest.mock('../../pages/Incidents', () => ({ __esModule: true, default: () => <div>incident list</div> }));
 
 describe('Components/App', () => {
   let props: AppRootProps;

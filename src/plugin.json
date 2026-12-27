@@ -27,11 +27,22 @@
     },
     {
       "type": "page",
+      "name": "차별점 비교",
+      "path": "/a/%PLUGIN_ID%/compare",
+      "addToNav": true
+    },
+    {
+      "type": "page",
       "icon": "cog",
       "name": "Configuration",
       "path": "/plugins/%PLUGIN_ID%",
       "role": "Admin",
       "addToNav": true
+    },
+    {
+      "type": "dashboard",
+      "name": "주문 API 상태",
+      "path": "dashboards/order-api.json"
     }
   ],
   "dependencies": {
@@ -43,6 +54,16 @@
       "path": "incidents",
       "method": "GET",
       "url": "{{ .JsonData.apiUrl }}/incidents"
+    },
+    {
+      "path": "incidents/*",
+      "method": "GET",
+      "url": "{{ .JsonData.apiUrl }}/incidents"
+    },
+    {
+      "path": "actions/*",
+      "method": "POST",
+      "url": "{{ .JsonData.apiUrl }}/actions"
     }
   ]
 }

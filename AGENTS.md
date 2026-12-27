@@ -17,6 +17,11 @@ This repository contains a **Grafana plugin**. You must Read @./.config/AGENTS/i
 - API 초안: `../docs/contracts/openapi.yaml` ([링크](https://github.com/avg27/docs/blob/main/contracts/openapi.yaml))
 - 서비스별 책임: `../docs/architecture/boundaries.md` ([링크](https://github.com/avg27/docs/blob/main/architecture/boundaries.md))
 
+## 이 저장소의 문서
+
+코드를 고치기 전에 `docs/README.md`를 읽고 필요한 문서만 연다. 코드 위치와 구현 상태는 `docs/code-map.md`, 검사 방법은 `docs/checks.md`에 있다.
+작업으로 내용이 달라지면 같은 PR에서 함께 고친다.
+
 ## 지킬 것
 
 - 버튼을 숨기는 것으로 권한 검사를 대신하지 않는다. 권한은 백엔드가 확인한다.
